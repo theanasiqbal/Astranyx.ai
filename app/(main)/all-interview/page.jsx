@@ -5,6 +5,7 @@ import { supabase } from '@/services/supabaseClient';
 import { Video } from 'lucide-react';
 import React, { useEffect, useState } from 'react'
 import InterviewCard from '../dashboard/_components/InterviewCard';
+import Link from 'next/link';
 
 function AllInterview() {
     const [interviewList, setInterviewList] = useState([]);
@@ -37,7 +38,9 @@ function AllInterview() {
                 <div className='p-5 flex flex-col gap-3 items-center bg-white rounded-xl mt-5 '>
                     <Video className='h-10 w-10 text-primary' />
                     <h2>You don't have any interview created!</h2>
-                    <Button>+ Create New Interview</Button>
+                    <Link href={"/dashboard/create-interview"}>
+                        <Button>+ Create New Interview</Button>
+                    </Link>
                 </div>}
             {interviewList &&
                 <div className='grid grid-cols-2 mt-5 xl:grid-cols-3 gap-5'>
