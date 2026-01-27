@@ -1,6 +1,6 @@
 "use client"
 import { UserDetailContext } from '@/context/UserDetailContext';
-import { supabase } from '@/services/supabaseClient'
+// import { supabase } from '@/services/supabaseClient'
 import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 import React, { useContext, useEffect, useState } from 'react'
 

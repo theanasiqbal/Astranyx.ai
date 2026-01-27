@@ -9,6 +9,9 @@ import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/services/supabaseClient";
 import { toast } from "sonner";
 import { InterviewDataContext } from "@/context/InterviewDataContext";
+import moment from "moment";
+import { useSearchParams } from "next/navigation";
+import jwt from "jsonwebtoken";
 
 function Interview() {
   const { interview_id } = useParams();
@@ -19,6 +22,12 @@ function Interview() {
   const [loading, setLoading] = useState(false);
   const { interviewInfo, setInterviewInfo } = useContext(InterviewDataContext);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token");
+
+  const [timeLeft, setTimeLeft] = useState("");
+  const [canJoin, setCanJoin] = useState(false);
+  const [scheduledDateTime, setScheduledDateTime] = useState(null);
 
   useEffect(() => {
     interview_id && GetInterviewDetails();
@@ -31,18 +40,73 @@ function Interview() {
         .from("Interviews")
         .select("jobPosition,jobDescription,duration,type")
         .eq("interview_id", interview_id);
-      setInterviewData(Interviews[0]);
-      setLoading(false);
+
       if (Interviews?.length == 0) {
         toast("Incorrect Interview Link");
-
+        setLoading(false);
         return;
       }
+
+      setInterviewData(Interviews[0]);
+
+      // Handle Token Decoding
+      if (token) {
+        try {
+          // Note: Decoding client-side without secret is fine for visibility check, 
+          // but secret is needed for true verification. 
+          // Since we want to check if it matches, and server generated it with secret,
+          // we just decode the payload here.
+          const decoded = jwt.decode(token);
+          if (decoded && decoded.date && decoded.scheduledTime) {
+            const startStr = `${decoded.date} ${decoded.scheduledTime}`;
+            const startTime = moment(startStr, "YYYY-MM-DD HH:mm");
+            setScheduledDateTime(startTime);
+          }
+        } catch (err) {
+          console.error("Token decode error", err);
+          toast("Invalid security token");
+        }
+      }
+
+      setLoading(false);
     } catch (e) {
       setLoading(false);
       toast("Incorrect Interview Link");
     }
   };
+
+  useEffect(() => {
+    if (!scheduledDateTime) return;
+
+    const interval = setInterval(() => {
+      const now = moment();
+      const diff = scheduledDateTime.diff(now);
+
+      if (diff <= 5 * 60 * 1000) { // 5 minutes or less
+        setCanJoin(true);
+        setTimeLeft("");
+        if (diff < - (interviewData?.duration || 60) * 60 * 1000) { // After duration
+          setTimeLeft("Interview Expired");
+          setCanJoin(false);
+        }
+      } else {
+        setCanJoin(false);
+        const duration = moment.duration(diff);
+        const days = Math.floor(duration.asDays());
+        const hours = duration.hours();
+        const minutes = duration.minutes();
+        const seconds = duration.seconds();
+
+        if (days > 0) {
+          setTimeLeft(`${days}d ${hours}h ${minutes}m ${seconds}s`);
+        } else {
+          setTimeLeft(`${hours > 0 ? hours + "h " : ""}${minutes}m ${seconds}s`);
+        }
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [scheduledDateTime, interviewData]);
 
   const onJoinInterview = async () => {
     setLoading(true);
@@ -127,11 +191,20 @@ function Interview() {
 
         <Button
           className={"mt-5 w-full font-bold"}
-          disabled={loading || !userName}
+          disabled={loading || !userName || !canJoin}
           onClick={() => onJoinInterview()}
         >
-          <Video /> {loading && <Loader2Icon className="animate-spin" />} Join
-          Interview
+          {canJoin ? (
+            <>
+              <Video /> {loading && <Loader2Icon className="animate-spin" />} Join
+              Interview
+            </>
+          ) : (
+            <>
+              <Clock className="w-4 h-4 mr-2" />
+              {timeLeft ? `Starts in ${timeLeft}` : "Waiting..."}
+            </>
+          )}
         </Button>
       </div>
     </div>

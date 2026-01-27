@@ -11,14 +11,21 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { SideBarOptions } from "@/services/Constants";
-import { Plus } from "lucide-react";
+import { supabase } from "@/services/supabaseClient";
+import { LogOut, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export function AppSidebar() {
   const path = usePathname();
   console.log(path);
+    const router = useRouter()
+
+  const handleSignOut = async () => {
+      await supabase.auth.signOut()
+      router.push('/auth')
+    }
   return (
     <Sidebar>
       <SidebarHeader className="flex items-center mt-5">
@@ -65,6 +72,12 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
+            <div className="p-4 border-t border-sidebar-border">
+          <Button onClick={handleSignOut} variant="outline" className="w-full justify-start bg-transparent">
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
           </SidebarContent>
         </SidebarGroup>
       </SidebarContent>
