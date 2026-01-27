@@ -45,7 +45,7 @@ export default function Home() {
             </Link>
           </nav>
           <div>
-            <Link href={"/dashboard"}>
+            <Link href={user?.role ==="superadmin" ? "/superadmin" :"/dashboard"}>
               <Button>Dashboard</Button>
             </Link>
             {/* } */}
