@@ -5,6 +5,7 @@ import { supabase } from "@/services/supabaseClient";
 import { Video } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import InterviewCard from "../dashboard/_components/InterviewCard";
+import Link from "next/link";
 
 function ScheduledInterview() {
   const { user } = useUser();
