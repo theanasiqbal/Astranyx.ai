@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import { InterviewDataContext } from "@/context/InterviewDataContext";
 import moment from "moment";
 import { useSearchParams } from "next/navigation";
-import jwt from "jsonwebtoken";
 
 function Interview() {
   const { interview_id } = useParams();
@@ -24,10 +23,13 @@ function Interview() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const urlDate = searchParams.get("date");
+  const urlTime = searchParams.get("time");
 
   const [timeLeft, setTimeLeft] = useState("");
-  const [canJoin, setCanJoin] = useState(false);
+  const [canJoin, setCanJoin] = useState(true);
   const [scheduledDateTime, setScheduledDateTime] = useState(null);
+  const [hasSchedulingInfo, setHasSchedulingInfo] = useState(false);
 
   useEffect(() => {
     interview_id && GetInterviewDetails();
@@ -49,23 +51,39 @@ function Interview() {
 
       setInterviewData(Interviews[0]);
 
-      // Handle Token Decoding
+      // Handle Token Decoding or Query Params
       if (token) {
         try {
-          // Note: Decoding client-side without secret is fine for visibility check, 
-          // but secret is needed for true verification. 
-          // Since we want to check if it matches, and server generated it with secret,
-          // we just decode the payload here.
-          const decoded = jwt.decode(token);
-          if (decoded && decoded.date && decoded.scheduledTime) {
-            const startStr = `${decoded.date} ${decoded.scheduledTime}`;
-            const startTime = moment(startStr, "YYYY-MM-DD HH:mm");
-            setScheduledDateTime(startTime);
+          // Manual decode base64 payload to avoid jsonwebtoken dependency in browser
+          const payloadBase64 = token.split('.')[1];
+          if (payloadBase64) {
+            const decoded = JSON.parse(atob(payloadBase64));
+            if (decoded && decoded.date && decoded.scheduledTime) {
+              const startStr = `${decoded.date} ${decoded.scheduledTime}`;
+              const startTime = moment(startStr, "YYYY-MM-DD HH:mm");
+              if (startTime.isValid()) {
+                setScheduledDateTime(startTime);
+                setHasSchedulingInfo(true);
+                setCanJoin(false); // Initially false until timer check
+              }
+            }
           }
         } catch (err) {
           console.error("Token decode error", err);
-          toast("Invalid security token");
         }
+      } else if (urlDate && urlTime) {
+        const startStr = `${urlDate} ${urlTime}`;
+        const startTime = moment(startStr, "YYYY-MM-DD HH:mm");
+        if (startTime.isValid()) {
+          setScheduledDateTime(startTime);
+          setHasSchedulingInfo(true);
+          setCanJoin(false); // Initially false until timer check
+        }
+      } else {
+        // No token, no date/time in URL -> Normal behavior
+        setCanJoin(true);
+        setHasSchedulingInfo(false);
+        setScheduledDateTime(null);
       }
 
       setLoading(false);
@@ -191,10 +209,10 @@ function Interview() {
 
         <Button
           className={"mt-5 w-full font-bold"}
-          disabled={loading || !userName || !canJoin}
+          disabled={loading || !userName || (!canJoin && hasSchedulingInfo)}
           onClick={() => onJoinInterview()}
         >
-          {canJoin ? (
+          {!hasSchedulingInfo || canJoin ? (
             <>
               <Video /> {loading && <Loader2Icon className="animate-spin" />} Join
               Interview
