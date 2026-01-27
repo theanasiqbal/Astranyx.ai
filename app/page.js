@@ -82,7 +82,7 @@ export default function Home() {
               </div>
               <div className="mx-auto lg:mx-0 relative">
                 <div className="relative h-[350px] w-full overflow-hidden rounded-xl bg-gray-100 shadow-lg">
-                  <div className="relative">
+                  {/* <div className="relative">
                     <HeroVideoDialog
                       className="block dark:hidden"
                       animationStyle="top-in-bottom-out"
@@ -97,7 +97,7 @@ export default function Home() {
                       thumbnailSrc="/home.png"
                       thumbnailAlt="Hero Video"
                     />
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
