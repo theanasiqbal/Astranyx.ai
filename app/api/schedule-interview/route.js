@@ -18,7 +18,13 @@ export async function POST(req, res) {
         );
         console.log("Decoded", decoded)
 
-        const meetingLink = `${process.env.ASTRANYX_URL}/interview/${interviewId}?date=${date}&time=${scheduledTime}`;
+        const interviewToken = jwt.sign(
+            { date, scheduledTime, interviewId },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        const meetingLink = `${process.env.ASTRANYX_URL}/interview/${interviewId}?token=${interviewToken}`;
 
         const payload = {
             applicationID: decoded.applicationId,
