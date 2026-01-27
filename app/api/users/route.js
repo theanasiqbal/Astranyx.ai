@@ -80,7 +80,7 @@ export async function POST(req) {
     if (inviteError) {
       console.error("Invite error:", inviteError);
       // Optionally delete the user from Users table if invite fails
-      await supabaseAdmin.from("Users").delete().eq("id", user.id);
+      // await supabaseAdmin.from("Users").delete().eq("id", user.id);
 
       return NextResponse.json(
         { error: "Failed to send invite email" },
