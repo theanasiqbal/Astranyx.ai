@@ -2,10 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/services/supabaseClient";
 import Image from "next/image";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-function Login() {
+function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [debugInfo, setDebugInfo] = useState('');
   const searchParams = useSearchParams();
@@ -100,6 +100,18 @@ function Login() {
         </div>
       </div>
     </div>
+  );
+}
+
+function Login() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-lg">Loading...</div>
+      </div>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }
 

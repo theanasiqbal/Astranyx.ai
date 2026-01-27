@@ -24,7 +24,7 @@ export async function POST(req, res) {
             { expiresIn: "7d" }
         );
 
-        const meetingLink = `${process.env.ASTRANYX_URL}/interview/${interviewId}?token=${interviewToken}`;
+        const meetingLink = `${process.env.NEXT_PUBLIC_HOST_URL}/interview/${interviewId}?token=${interviewToken}`;
 
         const payload = {
             applicationID: decoded.applicationId,
