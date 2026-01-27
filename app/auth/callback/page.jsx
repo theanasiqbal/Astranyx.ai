@@ -148,20 +148,6 @@ export default function AuthCallback() {
             Processing authentication...
           </p>
         </div>
-
-        <div className="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
-          <h3 className="font-semibold mb-2 text-sm">Debug Logs:</h3>
-          {logs.map((log, index) => (
-            <div key={index} className="text-xs mb-2 font-mono">
-              <div className="font-semibold text-gray-700">{log.message}</div>
-              {log.data && (
-                <pre className="text-gray-600 ml-4 mt-1">
-                  {JSON.stringify(log.data, null, 2)}
-                </pre>
-              )}
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );
